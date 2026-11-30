@@ -1,7 +1,7 @@
 # Kestra for Railway: the official slim image (core plugins, 245 MB) pinned by
 # digest, plus the script, notification, Git and Postgres plugins most flows
 # need, and a start wrapper that writes the configuration (Postgres, basic
-# auth, Process task runner) from the template variables.
+# auth, plugins on the volume) from the template variables.
 ARG KESTRA_IMAGE=kestra/kestra:v2.0.11-slim@sha256:a4c6721a755d3bd9c88e6829877515e3a5a24d4791bad491f73d2ed0b3f2febb
 FROM ${KESTRA_IMAGE}
 

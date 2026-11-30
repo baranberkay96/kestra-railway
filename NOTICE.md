@@ -11,7 +11,8 @@ This repository is a Railway template package for Kestra. It contains configurat
 ## Our own code
 
 - `services/kestra/Dockerfile`: pins the image and installs the plugins with retries.
-- `services/kestra/railway/start.sh`: validates the login (never starts open), writes `KESTRA_CONFIGURATION` (Postgres repository and queue, local storage on the volume, basic auth, Process task runner default, usage reports off), waits for Postgres and starts `kestra server standalone`.
+- `services/kestra/railway/start.sh`: validates the login (never starts open), writes `KESTRA_CONFIGURATION` (Postgres repository and queue, local storage on the volume, basic auth, usage reports off), keeps plugins on the volume, waits for Postgres and starts `kestra server standalone`.
+- `services/kestra/Dockerfile`: also installs Python 3, venv/pip and Node.js from the base image's Ubuntu archive for Process-runner script tasks.
 
 ## Upstream files checked (tag v2.0.11)
 

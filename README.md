@@ -34,11 +34,11 @@ Kestra (Apache-2.0) is a declarative alternative to Airflow, Prefect and n8n-sty
 
 **First login:** open the Kestra domain and sign in with `KESTRA_ADMIN_EMAIL` and `KESTRA_ADMIN_PASSWORD` from the Kestra service variables (the password is generated). Change the password variable and redeploy to rotate it. A value that does not meet Kestra's rules (8+ characters, an uppercase letter and a digit) never leaves the UI open: the start log explains the fix and the login stays locked.
 
-**Script tasks:** there is no Docker on Railway, so script tasks (`io.kestra.plugin.scripts.*`) run with the Process task runner by default; this template sets that globally. Python and Node packages can be installed per task with `beforeCommands` (for example `pip install requests`).
+**Script tasks:** Kestra 2.0 removed global plugin defaults and there is no Docker on Railway, so add `taskRunner: {type: io.kestra.plugin.core.runner.Process}` to every script task (`io.kestra.plugin.scripts.*`). The image includes Python 3.12 (with venv/pip, managed by uv) and Node.js 18 for those tasks; install packages per task with `beforeCommands` or the task's `dependencies`. Without the line the task fails with "Docker socket is not accessible".
 
 **Webhooks:** `/api/v1/main/executions/webhook/{namespace}/{flowId}/{key}` stays reachable without login, protected by the flow's key, as upstream intends.
 
-**More plugins:** add `/app/kestra plugins install io.kestra.plugin:{plugin}:{version}` lines to `services/kestra/Dockerfile`, or switch `KESTRA_IMAGE` to the full image (over 4 GB, too big for Trial and Free plans).
+**More plugins:** plugins live on the volume (`/app/storage/.plugins`), so plugins you install later survive redeploys; the image adds its pinned ones on every start. You can also add `/app/kestra plugins install io.kestra.plugin:{plugin}:{version}` lines to `services/kestra/Dockerfile`. The full upstream image (over 4 GB) is too big for Trial and Free plans.
 
 **Scaling:** standalone mode keeps one replica. For larger loads, raise the plan's RAM and `JAVA_OPTS` MaxRAMPercentage; splitting into separate worker services needs shared S3 internal storage.
 
