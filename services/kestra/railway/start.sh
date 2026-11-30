@@ -54,18 +54,22 @@ kestra:
     enabled: false
   ui-anonymous-usage-report:
     enabled: false
-  plugins:
-    defaults:
-      - type: io.kestra.plugin.scripts
-        forced: false
-        values:
-          taskRunner:
-            type: io.kestra.plugin.core.runner.Process
 YAML
 )"
 unset P KESTRA_ADMIN_PASSWORD KESTRA_DB_PASSWORD
 mkdir -p /app/storage /tmp/kestra-wd/tmp 2>/dev/null || true
 if [ ! -w /app/storage ]; then log "WARNING /app/storage is not writable by $(id -un)"; fi
+
+# Plugins live on the volume so plugins Kestra auto-installs on flow save survive redeploys.
+# Jars this image ships replace the ones the previous image shipped (listed in .image-jars).
+PD=/app/storage/.plugins
+if mkdir -p "$PD" 2>/dev/null; then
+  if [ -f "$PD/.image-jars" ]; then while IFS= read -r j; do [ -n "$j" ] && rm -f "$PD/$j"; done < "$PD/.image-jars"; fi
+  ls -1 /app/plugins > "$PD/.image-jars" && cp -f /app/plugins/* "$PD/"
+  log "plugins: $(ls -1 "$PD" | grep -c '\.jar$') jars in $PD"
+else
+  PD=/app/plugins
+fi
 
 if [ -n "$DBH" ]; then
   log "waiting for Postgres at $DBH:$DBP"
@@ -76,4 +80,4 @@ if [ -n "$DBH" ]; then
   done
 fi
 log "starting Kestra standalone on port $PORT (login $U), URL ${URL:-unset}"
-exec /app/kestra server standalone ${KESTRA_SERVER_ARGS:-}
+exec /app/kestra server standalone --plugins "$PD" ${KESTRA_SERVER_ARGS:-}
