@@ -1,0 +1,179 @@
+{
+  "name": "Kestra 2.0 Workflow Orchestration (Postgres)",
+  "description": "Declarative YAML workflows, schedules and triggers; login preset.",
+  "category": "Automation",
+  "tags": [
+    "kestra",
+    "workflow",
+    "orchestration",
+    "etl",
+    "scheduler",
+    "airflow-alternative",
+    "data-pipelines",
+    "postgres"
+  ],
+  "image": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/kestra.svg",
+  "upstream": {
+    "kestra": "kestra/kestra:v2.0.11-slim@sha256:a4c6721a755d3bd9c88e6829877515e3a5a24d4791bad491f73d2ed0b3f2febb (released 2026-11-17) + plugins script-python/shell/node 1.18.9, notifications 1.3.0, jdbc-postgres 3.1.3, git 4.6.4",
+    "postgres": "ghcr.io/railwayapp-templates/postgres-ssl:18.6",
+    "checked": "2026-11-30"
+  },
+  "services": {
+    "Kestra": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/kestra.svg",
+      "source": {
+        "repo": "baranberkay96/kestra-railway",
+        "rootDirectory": "/services/kestra"
+      },
+      "startCommand": null,
+      "healthcheckPath": "/ping",
+      "healthcheckTimeout": 900,
+      "restartPolicyType": "ALWAYS",
+      "publicDomain": true,
+      "targetPort": 8080,
+      "tcpProxy": null,
+      "volume": {
+        "mountPath": "/app/storage"
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Port of the UI and API; the domain and healthcheck use it.",
+          "required": false
+        },
+        "KESTRA_ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Login user (must be an e-mail address).",
+          "required": false
+        },
+        "KESTRA_ADMIN_PASSWORD": {
+          "defaultValue": "Kx7-${{secret(24)}}",
+          "description": "Login password (generated): 8-128 characters with an uppercase letter and a digit. Change it here and redeploy to rotate it.",
+          "required": false
+        },
+        "KESTRA_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}/",
+          "description": "Public URL used in links and notifications.",
+          "required": false
+        },
+        "KESTRA_DB_HOST": {
+          "defaultValue": "${{Postgres.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Postgres host (private network).",
+          "required": false
+        },
+        "KESTRA_DB_PORT": {
+          "defaultValue": "5432",
+          "description": "Postgres port.",
+          "required": false
+        },
+        "KESTRA_DB_NAME": {
+          "defaultValue": "${{Postgres.PGDATABASE}}",
+          "description": "Postgres database (flows, executions, queue).",
+          "required": false
+        },
+        "KESTRA_DB_USER": {
+          "defaultValue": "${{Postgres.PGUSER}}",
+          "description": "Postgres user.",
+          "required": false
+        },
+        "KESTRA_DB_PASSWORD": {
+          "defaultValue": "${{Postgres.POSTGRES_PASSWORD}}",
+          "description": "Postgres password.",
+          "required": false
+        },
+        "JAVA_OPTS": {
+          "defaultValue": "-XX:MaxRAMPercentage=60.0 -XX:+UseSerialGC",
+          "description": "JVM options. Raise MaxRAMPercentage on larger plans.",
+          "required": false
+        },
+        "TZ": {
+          "defaultValue": "UTC",
+          "description": "Time zone of the server; schedules can set their own.",
+          "required": false
+        }
+      }
+    },
+    "Postgres": {
+      "icon": "https://devicons.railway.app/i/postgresql.svg",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18.6@sha256:4fc833b43d2aaf6ecc9b18615f5533602b723a32d0e2efe2dae8ca0f7217c863"
+      },
+      "startCommand": null,
+      "preDeployCommand": null,
+      "healthcheckPath": null,
+      "healthcheckTimeout": null,
+      "restartPolicyType": "ON_FAILURE",
+      "restartPolicyMaxRetries": 10,
+      "numReplicas": 1,
+      "cronSchedule": null,
+      "publicDomain": false,
+      "targetPort": null,
+      "tcpProxy": null,
+      "volume": {
+        "mountPath": "/var/lib/postgresql/data"
+      },
+      "variables": {
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Location where the database will be initialized",
+          "required": false
+        },
+        "PGHOST": {
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Railway Private Domain Name.",
+          "required": false
+        },
+        "PGPORT": {
+          "defaultValue": "5432",
+          "description": "Port to connect to Postgres.",
+          "required": false
+        },
+        "PGUSER": {
+          "defaultValue": "${{ POSTGRES_USER }}",
+          "description": "Required variable for Data panel",
+          "required": false
+        },
+        "PGDATABASE": {
+          "defaultValue": "${{POSTGRES_DB}}",
+          "description": "Required variable for the data panel.",
+          "required": false
+        },
+        "PGPASSWORD": {
+          "defaultValue": "${{POSTGRES_PASSWORD}}",
+          "description": "Required variable for Data panel",
+          "required": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "railway",
+          "description": "Default database created when image is started.",
+          "required": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{PGUSER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{PGDATABASE}}",
+          "description": "Private connection URL (Kestra uses the KESTRA_DB_* parts).",
+          "required": false
+        },
+        "POSTGRES_USER": {
+          "defaultValue": "postgres",
+          "description": "User to connect to Postgres DB",
+          "required": false
+        },
+        "SSL_CERT_DAYS": {
+          "defaultValue": "820",
+          "description": "SSL certificate expiry in days.",
+          "required": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}",
+          "description": "Password to connect to DB",
+          "required": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Allow Postgres to cleanly shut down",
+          "required": false
+        }
+      }
+    }
+  }
+}
